@@ -92,7 +92,7 @@ func (r *Runner) handle(ctx context.Context, job Job) {
 		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 			return
 		}
-		if _, markErr := r.repo.Fail(ctx, job.ID, r.owner, err.Error(), r.clock.Now()); markErr != nil {
+		if markErr := markFailedOutcome(ctx, r.repo, job, r.owner, r.clock.Now()); markErr != nil {
 			r.logger.Error("mark job failed", "job_id", job.ID, "error", markErr)
 		}
 		return
