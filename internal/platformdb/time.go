@@ -2,12 +2,17 @@ package platformdb
 
 import "time"
 
-const timestampLayout = "2006-01-02T15:04:05.000000000Z07:00"
+var timestampLayouts = []string{
+	time.RFC3339Nano,
+}
 
 func Timestamp(value time.Time) string {
-	return value.UTC().Format(timestampLayout)
+	normalized := value.UTC()
+	layout := timestampLayouts[0]
+	formatted := normalized.Format(layout)
+	return formatted
 }
 
 func ParseTimestamp(value string) (time.Time, error) {
-	return time.Parse(time.RFC3339Nano, value)
+	return time.Parse(timestampLayouts[0], value)
 }
