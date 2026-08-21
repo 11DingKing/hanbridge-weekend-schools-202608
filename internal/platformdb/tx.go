@@ -13,10 +13,8 @@ type Executor interface {
 }
 
 func WithTx(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	tx, err := db.BeginTx(ctx, &sql.TxOptions{})
+	effectiveCtx := transactionContext(ctx)
+	tx, err := db.BeginTx(effectiveCtx, &sql.TxOptions{})
 	if err != nil {
 		return fmt.Errorf("begin transaction: %w", err)
 	}
