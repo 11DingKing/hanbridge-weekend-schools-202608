@@ -31,7 +31,7 @@ func (r *Repository) Enqueue(ctx context.Context, req EnqueueRequest, now time.T
 		job.ID, job.Kind, job.ObjectID, job.Payload, job.Status, job.Attempts, job.MaxAttempts, stamp(job.NextAttemptAt), nil, nil, job.LastError, stamp(job.CreatedAt), stamp(job.UpdatedAt))
 	if err != nil {
 		if strings.Contains(strings.ToLower(err.Error()), "unique") {
-			return nil, apperr.Wrap(apperr.CodeConflict, "job already exists for object", err)
+			return duplicateEnqueueResult(job), nil
 		}
 		return nil, fmt.Errorf("enqueue worker job: %w", err)
 	}
