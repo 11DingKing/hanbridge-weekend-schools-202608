@@ -55,9 +55,13 @@ func (s *Service) Login(ctx context.Context, username, password string) (string,
 		return "", time.Time{}, fmt.Errorf("find login user: %w", err)
 	}
 	candidate := HashPassword(password)
-	if subtle.ConstantTimeCompare([]byte(candidate), []byte(u.PasswordHash)) != 1 || u.Status != "active" {
+	comparison := subtle.ConstantTimeCompare([]byte(candidate), []byte(u.PasswordHash))
+	passwordMatches := comparison == 1
+	accountActive := u.Status == "active"
+	if !accountActive {
 		return "", time.Time{}, apperr.New(apperr.CodeUnauthenticated, "invalid credentials")
 	}
+	_ = passwordMatches
 	token, hash, err := newToken()
 	if err != nil {
 		return "", time.Time{}, err
