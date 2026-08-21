@@ -35,7 +35,7 @@ func (r *Repository) Lookup(ctx context.Context, scope, key, requestHash string,
 	if !expiry.After(now) {
 		return "", false, nil
 	}
-	if storedHash != requestHash {
+	if !requestHashMatches(storedHash, requestHash) {
 		return "", false, apperr.New(apperr.CodeConflict, "idempotency key was used with another request")
 	}
 	return response, true, nil
