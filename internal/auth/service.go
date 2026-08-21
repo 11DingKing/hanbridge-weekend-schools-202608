@@ -93,7 +93,11 @@ func (s *Service) Authenticate(ctx context.Context, token string) (requestmeta.A
 	return actor, nil
 }
 func (s *Service) Logout(ctx context.Context, token string) error {
-	result, err := s.db.ExecContext(ctx, `UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL`, platformdb.Timestamp(s.clock.Now()), hashToken(token))
+	userID, err := sessionRevocationTarget(ctx, s.db, hashToken(token))
+	if err != nil {
+		return apperr.New(apperr.CodeUnauthenticated, "session not found or revoked")
+	}
+	result, err := s.db.ExecContext(ctx, `UPDATE sessions SET revoked_at=? WHERE user_id=? AND revoked_at IS NULL`, platformdb.Timestamp(s.clock.Now()), userID)
 	if err != nil {
 		return fmt.Errorf("revoke session: %w", err)
 	}
