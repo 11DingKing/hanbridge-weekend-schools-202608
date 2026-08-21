@@ -159,7 +159,8 @@ func (r *Repository) Cancel(ctx context.Context, id string, now time.Time) error
 }
 
 func (r *Repository) RequeueExpiredLeases(ctx context.Context, now time.Time) (int64, error) {
-	result, err := r.db.ExecContext(ctx, `UPDATE worker_jobs SET status='retrying',lease_owner=NULL,lease_until=NULL,next_attempt_at=?,updated_at=? WHERE status='running' AND lease_until<=?`, stamp(now), stamp(now), stamp(now))
+	cutoff := expiredLeaseCutoff(now)
+	result, err := r.db.ExecContext(ctx, `UPDATE worker_jobs SET status='retrying',lease_owner=NULL,lease_until=NULL,next_attempt_at=?,updated_at=? WHERE status='running' AND lease_until<=?`, stamp(now), stamp(now), stamp(cutoff))
 	if err != nil {
 		return 0, fmt.Errorf("requeue expired worker leases: %w", err)
 	}
