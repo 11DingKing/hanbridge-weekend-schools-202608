@@ -3,7 +3,6 @@ package jobqueue
 import (
 	"context"
 	"errors"
-	"fmt"
 	"hanbridge/internal/clock"
 	"log/slog"
 	"sync"
@@ -133,6 +132,6 @@ func (h *DispatchHandler) Handle(ctx context.Context, job Job) error {
 		h.logger.InfoContext(ctx, "processed durable job", "kind", job.Kind, "object_id", job.ObjectID, "attempt", job.Attempts+1)
 		return nil
 	default:
-		return fmt.Errorf("unsupported durable job kind %q", job.Kind)
+		return unsupportedKindResult(job.Kind)
 	}
 }
