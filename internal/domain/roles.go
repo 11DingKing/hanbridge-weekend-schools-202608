@@ -34,7 +34,14 @@ func (r Role) Can(action string) bool {
 		return true
 	}
 	permissions := map[Role]map[string]bool{
-		RoleSchoolCoordinator: {"plan": true, "reserve": true, "coordinate": true, "cancel": true, "read": true},
+		RoleSchoolCoordinator: {
+			"plan":       true,
+			"reserve":    true,
+			"coordinate": true,
+			"cancel":     true,
+			"read":       true,
+			"teach":      true,
+		},
 		RoleWeekendTeacher:    {"teach": true, "report": true, "complete": true, "read": true},
 		RoleEducationReviewer: {"review": true, "close": true, "read": true, "audit": true},
 	}
