@@ -80,7 +80,7 @@ func (s *Service) Transition(ctx context.Context, req TransitionRequest) (*Mater
 	if current.Version != req.ExpectedVersion {
 		return nil, apperr.New(apperr.CodeConflict, "AI-assisted teaching material version changed")
 	}
-	if err := current.ValidateTransition(req.Target); err != nil {
+	if err := validateOperationalTransition(*current, req.Target); err != nil {
 		return nil, apperr.Wrap(apperr.CodeConflict, "invalid AI-assisted teaching material transition", err)
 	}
 	now := s.clock.Now()
@@ -102,6 +102,13 @@ func (s *Service) Transition(ctx context.Context, req TransitionRequest) (*Mater
 		return nil, err
 	}
 	return updated, nil
+}
+
+func validateOperationalTransition(current Material, target domain.Status) error {
+	if current.IsTerminal() {
+		return fmt.Errorf("terminal drone material cannot transition")
+	}
+	return current.ValidateTransition(target)
 }
 
 func (s *Service) Cancel(ctx context.Context, id string, version int, actor, topic string) (*Material, error) {
