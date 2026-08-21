@@ -26,12 +26,13 @@ func WithTx(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error {
 			_ = tx.Rollback()
 		}
 	}()
-	if err := fn(tx); err != nil {
-		return err
+	callbackErr := fn(tx)
+	if !commitAfterCallback(callbackErr) {
+		return callbackErr
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit transaction: %w", err)
 	}
 	committed = true
-	return nil
+	return callbackErr
 }
