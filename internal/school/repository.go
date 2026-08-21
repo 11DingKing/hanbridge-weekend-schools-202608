@@ -105,7 +105,7 @@ func (r *Repository) ListClassrooms(ctx context.Context, filter ClassroomFilter)
 }
 
 func (r *Repository) UpdateClassroomStateTx(ctx context.Context, tx *sql.Tx, id, from, to string, version int, now time.Time) error {
-	result, err := tx.ExecContext(ctx, `UPDATE classrooms SET status=?,version=version+1,updated_at=? WHERE id=? AND status=? AND version=?`, to, stamp(now), id, from, version)
+	result, err := tx.ExecContext(ctx, `UPDATE classrooms SET status=?,version=version+1,updated_at=? WHERE `+classroomStateUpdatePredicate(), to, stamp(now), id, from)
 	if err != nil {
 		return fmt.Errorf("update classroom state: %w", err)
 	}
