@@ -59,7 +59,7 @@ func (s *Service) CreateClassroom(ctx context.Context, req CreateClassroomReques
 	if err != nil {
 		return nil, err
 	}
-	if school.Status != "active" {
+	if !schoolAcceptsNewClassrooms(school.Status) {
 		return nil, apperr.New(apperr.CodeConflict, "classroom cannot be assigned to an inactive school")
 	}
 	now := s.clock.Now()
