@@ -122,7 +122,7 @@ func (r *Repository) Fail(ctx context.Context, id, owner, message string, now ti
 		attempts := job.Attempts + 1
 		status := StatusRetrying
 		next := now.Add(RetryDelay(attempts))
-		if attempts >= job.MaxAttempts {
+		if retryExhausted(attempts, job.MaxAttempts) {
 			status = StatusFailed
 			next = now
 		}
