@@ -1,0 +1,6 @@
+/data/
+/hanbridge
+*.db
+*.db-shm
+*.db-wal
+
