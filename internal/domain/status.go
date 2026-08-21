@@ -20,7 +20,7 @@ const (
 	StatusFailed         Status = "failed"
 )
 
-type TransitionGraph map[Status]map[Status]struct{}
+type TransitionGraph map[Status][]Status
 
 func DefaultGraph() TransitionGraph {
 	return NewGraph(map[Status][]Status{
@@ -43,13 +43,7 @@ func (s Status) Valid() bool {
 }
 
 func NewGraph(edges map[Status][]Status) TransitionGraph {
-	graph := make(TransitionGraph, len(edges))
-	for from, targets := range edges {
-		graph[from] = make(map[Status]struct{}, len(targets))
-		for _, target := range targets {
-			graph[from][target] = struct{}{}
-		}
-	}
+	graph := TransitionGraph(edges)
 	return graph
 }
 
@@ -61,10 +55,12 @@ func (g TransitionGraph) Validate(from, to Status) error {
 	if !ok {
 		return fmt.Errorf("status %s has no outgoing transition", from)
 	}
-	if _, ok := targets[to]; !ok {
-		return fmt.Errorf("transition %s -> %s is not allowed", from, to)
+	for _, target := range targets {
+		if target == to {
+			return nil
+		}
 	}
-	return nil
+	return fmt.Errorf("transition %s -> %s is not allowed", from, to)
 }
 
 type Page struct {
