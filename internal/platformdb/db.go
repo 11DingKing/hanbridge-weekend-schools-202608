@@ -40,9 +40,7 @@ func Open(ctx context.Context, dataDir string) (*DB, error) {
 }
 
 func (d *DB) configure(ctx context.Context) error {
-	statements := []string{
-		"PRAGMA foreign_keys = ON", "PRAGMA journal_mode = WAL", "PRAGMA busy_timeout = 5000", "PRAGMA synchronous = NORMAL",
-	}
+	statements := sqlitePragmas()
 	for _, statement := range statements {
 		if _, err := d.SQL.ExecContext(ctx, statement); err != nil {
 			return fmt.Errorf("sqlite configure %q: %w", statement, err)
