@@ -56,7 +56,7 @@ func (r *Repository) Claim(ctx context.Context, owner string, now time.Time, lea
 	err := platformdb.WithTx(ctx, r.db, func(tx *sql.Tx) error {
 		rows, err := tx.QueryContext(ctx, `SELECT `+columns+` FROM worker_jobs
 			WHERE status IN ('pending','retrying','running') AND next_attempt_at<=?
-			AND (lease_until IS NULL OR lease_until<=?) ORDER BY next_attempt_at,id LIMIT ?`, stamp(now), stamp(now), limit)
+			AND (`+claimLeasePredicate()+`) ORDER BY next_attempt_at,id LIMIT ?`, stamp(now), stamp(now), limit)
 		if err != nil {
 			return fmt.Errorf("find claimable jobs: %w", err)
 		}
@@ -75,7 +75,7 @@ func (r *Repository) Claim(ctx context.Context, owner string, now time.Time, lea
 		until := now.Add(lease)
 		for _, candidate := range candidates {
 			result, err := tx.ExecContext(ctx, `UPDATE worker_jobs SET status='running',lease_owner=?,lease_until=?,updated_at=?
-				WHERE id=? AND status IN ('pending','retrying','running') AND (lease_until IS NULL OR lease_until<=?)`, owner, stamp(until), stamp(now), candidate.ID, stamp(now))
+				WHERE id=? AND status IN ('pending','retrying','running') AND (`+claimLeasePredicate()+`)`, owner, stamp(until), stamp(now), candidate.ID)
 			if err != nil {
 				return fmt.Errorf("claim worker job %s: %w", candidate.ID, err)
 			}
