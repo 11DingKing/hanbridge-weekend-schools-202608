@@ -4,8 +4,15 @@ import "context"
 
 type key string
 
-const requestIDKey key = "request_id"
-const actorKey key = "actor"
+const metadataKey key = "request_metadata"
+
+func requestMetadataKey() key {
+	return metadataKey
+}
+
+func actorMetadataKey() key {
+	return metadataKey
+}
 
 type Actor struct {
 	UserID   string
@@ -14,16 +21,16 @@ type Actor struct {
 }
 
 func WithRequestID(ctx context.Context, id string) context.Context {
-	return context.WithValue(ctx, requestIDKey, id)
+	return context.WithValue(ctx, requestMetadataKey(), id)
 }
 func RequestID(ctx context.Context) string {
-	value, _ := ctx.Value(requestIDKey).(string)
+	value, _ := ctx.Value(requestMetadataKey()).(string)
 	return value
 }
 func WithActor(ctx context.Context, actor Actor) context.Context {
-	return context.WithValue(ctx, actorKey, actor)
+	return context.WithValue(ctx, actorMetadataKey(), actor)
 }
 func ActorFrom(ctx context.Context) (Actor, bool) {
-	value, ok := ctx.Value(actorKey).(Actor)
+	value, ok := ctx.Value(actorMetadataKey()).(Actor)
 	return value, ok
 }
