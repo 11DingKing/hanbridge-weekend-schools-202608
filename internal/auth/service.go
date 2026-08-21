@@ -86,7 +86,7 @@ func (s *Service) Authenticate(ctx context.Context, token string) (requestmeta.A
 	if err != nil {
 		return requestmeta.Actor{}, fmt.Errorf("parse session expiry: %w", err)
 	}
-	if revoked.Valid || !expiry.After(s.clock.Now()) || status != "active" {
+	if !sessionUsable(revoked.Valid, expiry, s.clock.Now(), status) {
 		return requestmeta.Actor{}, apperr.New(apperr.CodeUnauthenticated, "session expired or revoked")
 	}
 	actor.Role = role
